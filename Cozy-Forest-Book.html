@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozy Forest Book</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&amp;family=Fredoka:wght@400;600&amp;display=swap');
+        :root {
+            --primary: #2E7D32;
+        }
+        body {
+            font-family: 'Fredoka', system-ui, sans-serif;
+        }
+        .title-font {
+            font-family: 'Comic Neue', cursive;
+        }
+        .hero-bg {
+            background: linear-gradient(rgba(46, 125, 50, 0.85), rgba(46, 125, 50, 0.85)), url('https://picsum.photos/id/1015/2000/1200');
+            background-size: cover;
+            background-position: center;
+        }
+        .book-cover {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .book-cover:hover {
+            transform: scale(1.08) rotate(2deg);
+        }
+        .pdf-canvas {
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+            border-radius: 16px;
+            background: white;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #FFEB3B;
+            transform: translateY(-2px);
+        }
+        .upload-area {
+            transition: all 0.3s ease;
+        }
+        .upload-area.dragover {
+            background-color: #E6F3FF;
+            border-color: #81C784;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="bg-[#E0F7FA] text-[#1B5E20] overflow-x-hidden">
+    <!-- Navbar -->
+    <nav class="bg-[#2E7D32] text-white fixed top-0 left-0 right-0 z-50 shadow-xl">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-x-4">
+                <div class="text-5xl">🌳</div>
+                <div>
+                    <h1 class="text-3xl font-bold title-font tracking-tighter">Cozy Forest</h1>
+                    <p class="text-xs opacity-75 -mt-1 font-mono">storybook</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-x-10 text-lg">
+                <a href="#home" onclick="navigateTo('home')" class="nav-link">Home</a>
+                <a href="#read-book" onclick="navigateTo('read-book')" class="nav-link">Read Book</a>
+                <a href="#upload" onclick="navigateTo('upload')" class="nav-link">Upload</a>
+                <a href="#about" onclick="navigateTo('about')" class="nav-link">About</a>
+            </div>
+            <div class="flex items-center gap-x-3 bg-white/20 hover:bg-white/30 px-5 py-2 rounded-3xl text-sm font-medium cursor-pointer transition" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <span>🪵</span>
+                <span>Home</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-24 pb-16 max-w-screen-2xl mx-auto px-6">
+        
+        <!-- HOME -->
+        <section id="home" class="hero-bg h-[70vh] rounded-3xl flex items-center justify-center text-white text-center shadow-2xl mb-16">
+            <div class="max-w-2xl px-8">
+                <div class="inline-flex items-center gap-x-2 bg-white/20 text-white text-sm font-medium px-6 py-2 rounded-3xl mb-6">
+                    <span class="animate-pulse">🌱</span>
+                    A magical journey for little hearts
+                </div>
+                <h2 class="text-7xl font-bold title-font tracking-tighter leading-none mb-6">Cozy Forest</h2>
+                <p class="text-2xl mb-10 opacity-90">Join the little fox and discover the enchanted woods full of wonder and friendship.</p>
+                <button onclick="navigateTo('read-book')" 
+                        class="bg-[#FFEB3B] hover:bg-[#FBC02D] text-[#1B5E20] text-2xl font-bold px-12 py-5 rounded-3xl shadow-2xl transition-all active:scale-95">
+                    Begin the Adventure
+                </button>
+            </div>
+        </section>
+
+        <!-- COVER -->
+        <div class="flex justify-center mb-20">
+            <div class="text-center">
+                <div onclick="navigateTo('read-book')" class="cursor-pointer">
+                    <img src="https://picsum.photos/id/201/520/780" 
+                         alt="Cozy Forest Book Cover" 
+                         class="book-cover mx-auto w-80 h-96 rounded-3xl shadow-2xl border-8 border-white">
+                </div>
+                <div class="mt-6">
+                    <p class="text-4xl font-bold title-font text-[#2E7D32]">The Cozy Forest</p>
+                    <p class="text-[#81C784] text-xl mt-1">by Little Readers Press</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- READ BOOK -->
+        <section id="read-book" class="mb-16">
+            <div class="flex flex-col items-center text-center mb-10">
+                <div class="text-6xl mb-4">📖</div>
+                <h2 class="text-6xl font-bold title-font mb-3">Read the Cozy Forest Book</h2>
+                <p class="max-w-md text-xl opacity-75">Beautifully illustrated and ready to turn the pages with your little ones.</p>
+            </div>
+            
+            <div id="pdf-viewer" class="hidden max-w-5xl mx-auto bg-white rounded-3xl p-8 shadow-2xl">
+                <canvas id="pdf-canvas" class="pdf-canvas w-full"></canvas>
+                
+                <div class="flex justify-between items-center mt-6 px-4">
+                    <button onclick="prevPage()" 
+                            class="flex items-center gap-x-2 bg-[#81C784] hover:bg-[#66BB6A] text-white font-semibold px-8 py-3 rounded-2xl transition">
+                        <span>←</span>
+                        <span>Previous</span>
+                    </button>
+                    
+                    <div id="page-counter" class="font-mono text-2xl font-semibold text-[#4CAF50]">
+                        Page <span id="current-page">1</span> of <span id="total-pages">1</span>
+                    </div>
+                    
+                    <button onclick="nextPage()" 
+                            class="flex items-center gap-x-2 bg-[#81C784] hover:bg-[#66BB6A] text-white font-semibold px-8 py-3 rounded-2xl transition">
+                        <span>Next</span>
+                        <span>→</span>
+                    </button>
+                </div>
+                
+                <div class="text-center mt-6 text-sm text-[#666]">
+                    <button onclick="closePdfViewer()" 
+                            class="text-[#FF5722] hover:underline">Close book</button>
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-10">
+                <button onclick="openPdfViewer()" 
+                        class="group bg-gradient-to-r from-[#FF9800] to-[#FB8C00] text-white text-3xl font-bold px-16 py-7 rounded-3xl shadow-2xl flex items-center gap-x-6 hover:scale-105 active:scale-95 transition-all">
+                    <span class="text-5xl group-active:rotate-12 transition-transform">📖</span>
+                    OPEN THE BOOK
+                </button>
+            </div>
+        </section>
+
+        <!-- UPLOAD -->
+        <section id="upload" class="mb-16">
+            <div class="text-center mb-12">
+                <div class="inline-block bg-white shadow-inner px-6 py-2 rounded-3xl text-[#81C784] font-medium mb-4">YOUR STORIES • YOUR PAGES</div>
+                <h2 class="text-6xl font-bold title-font">Add Your Own Pages</h2>
+                <p class="mt-3 text-xl text-[#666]">Drag, drop or click to upload your illustrations or book pages.</p>
+            </div>
+            
+            <div id="upload-area" 
+                 onclick="document.getElementById('file-input').click()"
+                 class="upload-area border-4 border-dashed border-[#81C784] rounded-3xl h-80 flex flex-col items-center justify-center cursor-pointer bg-white hover:border-[#4CAF50] transition-colors">
+                <div class="text-8xl mb-6 opacity-75">📸</div>
+                <p class="text-3xl font-semibold mb-2 text-[#2E7D32]">Drop your pages here</p>
+                <p class="text-[#666]">or click to browse • Supports images &amp; PDFs</p>
+                <input type="file" id="file-input" multiple accept="image/*,.pdf" class="hidden" onchange="handleUpload(event)">
+            </div>
+            
+            <div id="gallery" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-12">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="bg-white rounded-3xl p-12 shadow-xl max-w-2xl mx-auto">
+            <div class="text-center">
+                <div class="text-7xl mb-8">🦊</div>
+                <h3 class="text-5xl font-bold title-font mb-6">About Cozy Forest</h3>
+                <div class="prose prose-lg text-[#333] leading-relaxed">
+                    <p class="mb-6">A heartwarming tale about a curious little fox who discovers the magic of friendship and nature. Perfect for bedtime stories and rainy afternoons.</p>
+                    <div class="flex justify-center gap-x-12 text-5xl pt-8 border-t">
+                        <span>🌱</span>
+                        <span>🌳</span>
+                        <span>🪵</span>
+                    </div>
+                </div>
+                <p class="mt-12 text-sm text-[#666]">Created with love for children • Made in a single beautiful HTML file</p>
+            </div>
+        </section>
+    </div>
+
+    <footer class="bg-[#1B5E20] text-white py-8 text-center text-sm">
+        © 2026 Cozy Forest Book • A gentle digital story for kids
+    </footer>
+
+    <script>
+        // Tailwind ready
+        function navigateTo(section) {
+            document.getElementById(section).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // PDF.js setup
+        let pdfDoc = null;
+        let pdfPageCount = 0;
+        let currentPdfPage = 1;
+        let pdfCanvas = null;
+        let pdfContext = null;
+
+        const pdfjsLib = window.pdfjsLib;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        function openPdfViewer() {
+            const viewer = document.getElementById('pdf-viewer');
+            viewer.classList.remove('hidden');
+            viewer.scrollIntoView({ behavior: 'smooth' });
+            
+            // For local use, copy Cozy-Forest-BOOK.pdf to the same folder as this HTML file
+            const pdfUrl = 'Cozy-Forest-BOOK.pdf';
+            
+            loadPdfAndRender(pdfUrl);
+        }
+
+        function closePdfViewer() {
+            document.getElementById('pdf-viewer').classList.add('hidden');
+        }
+
+        async function loadPdfAndRender(url) {
+            try {
+                const loadingTask = pdfjsLib.getDocument(url);
+                const pdf = await loadingTask.promise;
+                pdfDoc = pdf;
+                pdfPageCount = pdf.numPages;
+                
+                document.getElementById('total-pages').textContent = pdf.numPages;
+                currentPdfPage = 1;
+                
+                // Get canvas
+                pdfCanvas = document.getElementById('pdf-canvas');
+                pdfContext = pdfCanvas.getContext('2d');
+                
+                await renderPdfPage();
+                
+            } catch (err) {
+                console.error('PDF load error:', err);
+                alert('Could not load the book PDF. Please make sure Cozy-Forest-BOOK.pdf is in the same folder when you host this site.');
+            }
+        }
+
+        async function renderPdfPage() {
+            if (!pdfDoc) return;
+            
+            const page = await pdfDoc.getPage(currentPdfPage);
+            const viewport = page.getViewport({ scale: 1.45 });
+            
+            pdfCanvas.width = viewport.width;
+            pdfCanvas.height = viewport.height;
+            
+            const renderContext = {
+                canvasContext: pdfContext,
+                viewport: viewport
+            };
+            
+            await page.render(renderContext);
+            
+            document.getElementById('current-page').textContent = currentPdfPage;
+        }
+
+        function nextPage() {
+            if (currentPdfPage < pdfPageCount) {
+                currentPdfPage++;
+                renderPdfPage();
+            }
+        }
+
+        function prevPage() {
+            if (currentPdfPage > 1) {
+                currentPdfPage--;
+                renderPdfPage();
+            }
+        }
+
+        // Upload handler
+        function handleUpload(event) {
+            const files = Array.from(event.target.files);
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = '';
+            
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const div = document.createElement('div');
+                    div.className = 'bg-white rounded-2xl overflow-hidden shadow-md group';
+                    
+                    if (file.type.startsWith('image/')) {
+                        div.innerHTML = `
+                            <img src="${e.target.result}" class="w-full h-48 object-cover">
+                            <div class="p-4 text-xs text-[#666]">📷 ${file.name}</div>
+                        `;
+                    } else if (file.type === 'application/pdf') {
+                        div.innerHTML = `
+                            <div class="h-48 bg-gradient-to-br from-[#E6F3FF] to-[#C5E1A5] flex items-center justify-center text-7xl">
+                                📘
+                            </div>
+                            <div class="p-4 text-xs text-[#666]">📕 ${file.name}</div>
+                        `;
+                    }
+                    gallery.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Make upload area nicer
+        const uploadArea = document.getElementById('upload-area');
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const dt = e.dataTransfer;
+            if (dt.files) {
+                const input = document.getElementById('file-input');
+                input.files = dt.files;
+                handleUpload(input);
+            }
+        });
+
+        // Keyboard support for book
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                nextPage();
+            }
+            if (e.key === 'ArrowLeft') {
+                prevPage();
+            }
+        });
+
+        // Demo: auto-load first page when page loads (commented out to avoid errors without PDF)
+        // window.onload = () => { /* loadPdfAndRender('Cozy-Forest-BOOK.pdf') */ };
+    </script>
+</body>
+</html>
